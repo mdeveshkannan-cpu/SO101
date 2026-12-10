@@ -1,0 +1,4 @@
+mujoco>=3.2
+numpy>=1.26
+matplotlib>=3.8   # only for scripts/check_model.py plots
+pytest>=8         # only for tests

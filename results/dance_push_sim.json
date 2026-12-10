@@ -1,0 +1,30 @@
+{
+  "status": "completed",
+  "max_give_way_deg": [
+    14.4,
+    1.4,
+    0.9,
+    4.2,
+    2.8,
+    0.0
+  ],
+  "calibrated_deadband_Nm": [
+    0.55,
+    0.652,
+    0.564,
+    0.676,
+    0.55
+  ],
+  "wobble_events": 1,
+  "calibrated_bias_Nm": [
+    -0.026,
+    -0.015,
+    -0.026,
+    -0.011,
+    -0.001
+  ],
+  "goals_refused_by_safety_check": 0,
+  "lowest_point_cm": 10.5,
+  "min_singularity_margin": 0.113,
+  "log": "D:\\SO101_pUSH\\so101-sim\\results\\dance_push_sim.csv"
+}

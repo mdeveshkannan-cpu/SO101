@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "max_give_way_deg": [
+    22.4,
+    13.2,
+    13.6,
+    10.7,
+    1.4,
+    0.0
+  ],
+  "goals_refused_by_safety_check": 0,
+  "lowest_point_cm": 10.5,
+  "min_singularity_margin": 0.108,
+  "log": "D:\\SO101_pUSH\\so101-sim\\results\\dance_real_20261129_051026.csv"
+}

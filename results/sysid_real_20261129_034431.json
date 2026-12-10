@@ -1,0 +1,46 @@
+{
+  "status": "completed",
+  "joint_map": {
+    "shoulder_pan": {
+      "zero_tick": 2048,
+      "sign": 1
+    },
+    "shoulder_lift": {
+      "zero_tick": 2153,
+      "sign": 1
+    },
+    "elbow_flex": {
+      "zero_tick": 2048,
+      "sign": 1
+    },
+    "wrist_flex": {
+      "zero_tick": 2048,
+      "sign": 1
+    },
+    "wrist_roll": {
+      "zero_tick": 2048,
+      "sign": 1
+    },
+    "gripper": {
+      "zero_tick": 2048,
+      "sign": 1
+    }
+  },
+  "dt": 0.02,
+  "work_deg": [
+    0.0,
+    -20.0,
+    0.0,
+    60.0,
+    0.0,
+    0.0
+  ],
+  "rest_deg": [
+    4.2,
+    -99.7,
+    80.8,
+    80.8,
+    -90.9,
+    0.0
+  ]
+}

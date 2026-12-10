@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "max_give_way_deg": [
+    12.4,
+    11.2,
+    1.0,
+    1.3,
+    0.0,
+    0.0
+  ],
+  "calibrated_deadband_Nm": null,
+  "wobble_events": 0,
+  "calibrated_bias_Nm": null,
+  "goals_refused_by_safety_check": 0,
+  "lowest_point_cm": 10.5,
+  "min_singularity_margin": 0.124,
+  "log": "D:\\SO101_pUSH\\so101-sim\\results\\hold_real_20261130_012143.csv"
+}

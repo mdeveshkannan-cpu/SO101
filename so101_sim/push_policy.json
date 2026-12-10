@@ -1,0 +1,17 @@
+{
+  "params": {
+    "cal_factor": 1.0,
+    "floor_mult": 0.8,
+    "soft_knee": 0.08,
+    "load_filter_hz": 8.6,
+    "K_scale": 1.0,
+    "D_scale": 1.3,
+    "D_return_scale": 1.1,
+    "M_scale": 2.1,
+    "max_speed_deg": 90.0,
+    "assist_friction": 0.0,
+    "assist_emf": 0.0,
+    "speed_dz": 1.0
+  },
+  "note": "2026-11-29: chosen in the sim (real/train_push.py) with the real arm's noise replayed. Speed-aware dead zone at 0.8x the real noise curve + the smoother dynamics found by the search (M 2.1x, D 1.3x). Held-out sim, 24 episodes vs run 8 setting: light pushes (<0.35 N m) that moved it 16/73 vs 6/73, give per N m 9 vs 3 deg, false give-way median 1.2 vs 1.5 deg (worst 6.0 vs 8.8), wobble events 5 vs 10."
+}

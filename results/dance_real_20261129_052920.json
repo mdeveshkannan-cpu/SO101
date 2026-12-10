@@ -1,0 +1,29 @@
+{
+  "status": "completed",
+  "max_give_way_deg": [
+    16.7,
+    17.6,
+    25.0,
+    22.2,
+    27.3,
+    0.0
+  ],
+  "calibrated_deadband_Nm": [
+    0.24,
+    0.28,
+    0.32,
+    0.31,
+    0.22
+  ],
+  "calibrated_bias_Nm": [
+    -0.107,
+    0.039,
+    -0.043,
+    -0.057,
+    -0.006
+  ],
+  "goals_refused_by_safety_check": 116,
+  "lowest_point_cm": 5.9,
+  "min_singularity_margin": 0.107,
+  "log": "D:\\SO101_pUSH\\so101-sim\\results\\dance_real_20261129_052920.csv"
+}

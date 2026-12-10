@@ -1,0 +1,26 @@
+{
+    "shoulder_pan":  {
+                         "zero_tick":  2048,
+                         "sign":  1
+                     },
+    "shoulder_lift":  {
+                          "zero_tick":  2153,
+                          "sign":  1
+                      },
+    "elbow_flex":  {
+                       "zero_tick":  2048,
+                       "sign":  1
+                   },
+    "wrist_flex":  {
+                       "zero_tick":  2048,
+                       "sign":  1
+                   },
+    "wrist_roll":  {
+                       "zero_tick":  2048,
+                       "sign":  1
+                   },
+    "gripper":  {
+                    "zero_tick":  2048,
+                    "sign":  1
+                }
+}
