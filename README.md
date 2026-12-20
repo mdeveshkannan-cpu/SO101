@@ -4,6 +4,34 @@ A MuJoCo simulation of the SO-101 follower arm that behaves like the real servos
 not like an ideal stiff position actuator. You drive it the same way as the real arm:
 write goal positions at 50 Hz and read back position, speed and **Present_Load**.
 
+On top of it: a real SO-101 that follows your hand from a webcam, with every goal checked in
+MuJoCo before it is sent, a live "ghost" view of the delays, and delay compensation.
+
+## Results: the real arm following my hand (21 Dec 2026)
+
+![Ghost view](docs/img/teleop_ghosts.png)
+
+One moment from the real run, replayed from its log. **Solid arm** = the command being sent
+(smoothed, delay-compensated). **Grey ghost** = the real arm, from its motor readings.
+**Blue ghost** = an exact copy of my hand. The gaps between them are the delays. The same
+three arms are drawn live in the MuJoCo window while you drive. The hand window also shows
+`behind your hand: sent X cm, real Y cm`.
+
+![Lag over time](docs/img/teleop_lag.png)
+
+Real 6.4-minute run, 12 cm/s speed cap, delay compensation on (0.26 s look-ahead along the
+hand's velocity, at most 3 cm ahead; 100/100 safety scenarios passed in sim first):
+
+| While following my hand | mean | median | 95 % of the time under |
+|---|---|---|---|
+| sent arm behind my hand | 4.9 cm | 3.9 cm | 12.5 cm |
+| real arm behind my hand | 5.7 cm | 4.7 cm | 13.7 cm |
+| real arm behind the sent arm | 1.4 cm | | |
+
+Most of the gap is the deliberate speed cap and smoothing. The servos themselves add only
+about 1.4 cm. Safety: 3 goals blocked by the MuJoCo check (wrist over the base axis), 0 aborts,
+servos 34–43 °C, 11.6–12.3 V. Both figures come from `scripts/make_lag_figures.py <log.csv>`.
+
 ## Start here: drive the arm with your hand
 
 Windows PowerShell, from the project folder:

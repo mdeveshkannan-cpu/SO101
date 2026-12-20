@@ -396,7 +396,9 @@ class Runner:
             self.last_safe = q.copy()
         self.sim.command(q)
         self.sim.step(DT)
-        self.cycle(self.check.clamp_gripper(to_ticks(q, self.jmap)), "teleop")
+        pos = self.cycle(self.check.clamp_gripper(to_ticks(q, self.jmap)), "teleop")
+        if pos is not None:
+            self.last_pos = pos
         return q
 
     def fold_back(self, reason):
@@ -440,6 +442,16 @@ class Runner:
                 print(f"gripper camera view off: {e}")
         tracker = HandTracker(camera=a.camera)
         status = "quit"
+        ghosts = None
+        if not a.no_ghosts:
+            # solid arm = what is SENT (smooth, delay-compensated); grey ghost = REAL arm (motor readings);
+            # blue ghost = EXACT copy of your hand. Same spot, so the gaps are the delay.
+            from so101_sim.ghost import Ghost
+            from hand_dual import ExactArm
+            ghosts = (Ghost(self.sim.m, self.sim.qadr, (0.55, 0.55, 0.55, 0.45)),
+                      Ghost(self.sim.m, self.sim.qadr, (0.25, 0.5, 1.0, 0.35)), ExactArm(self.tele))
+        self.last_pos = None
+        lag_real = lag_sent = 0.0
         rec, recording = [], False
         try:
             with mj_viewer.launch_passive(self.sim.m, self.sim.d) as viewer:
@@ -454,8 +466,19 @@ class Runner:
                     t = time.perf_counter() - self.t0
                     obs, frame = tracker.latest()
                     self.teleop_step(obs, t)
+                    if ghosts is not None:
+                        g_real, g_exact, exact = ghosts
+                        g_exact.set(exact.update(obs))
+                        if self.last_pos is not None:
+                            g_real.set(to_rad(self.last_pos, self.jmap))
+                        tip_x = g_exact.tip()
+                        lag_real = float(np.linalg.norm(g_real.tip() - tip_x))
+                        lag_sent = float(np.linalg.norm(self.sim.d.site("gripperframe").xpos - tip_x))
                     with viewer.lock():
                         viewer.user_scn.ngeom = 0
+                        if ghosts is not None:
+                            ghosts[0].draw(viewer.user_scn)
+                            ghosts[1].draw(viewer.user_scn)
                         for pos, rgba in ((self.tele.s.target, (1, 1, 1, 0.5)), (self.tele.s.cmd, (0, 1, 0, 0.8))):
                             g = viewer.user_scn.geoms[viewer.user_scn.ngeom]
                             mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_SPHERE, [0.008, 0, 0],
@@ -468,6 +491,8 @@ class Runner:
                     if frame is not None:
                         img = overlay(frame, self.tele, obs, tracker.fps, recording)
                         banner = "REAL ARM" if a.real else "FAKE ARM (sim)"
+                        if ghosts is not None:
+                            banner += f"   behind your hand: sent {lag_sent * 100:4.1f} cm, real {lag_real * 100:4.1f} cm"
                         if self.blocked:
                             banner += f"   BLOCKED: {self.blocked}"
                         cv2.putText(img, banner, (10, img.shape[0] - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3)
@@ -536,6 +561,7 @@ def main():
     ap.add_argument("--scene", choices=list(SCENES), default="empty")
     ap.add_argument("--preset", default="my_arm")
     ap.add_argument("--no-policy", action="store_true")
+    ap.add_argument("--no-ghosts", action="store_true", help="hide the real-arm and exact-copy ghosts in the sim view")
     ap.add_argument("--still", type=float, default=0.015)
     ap.add_argument("--grip-speed", type=float, default=0.6)
     ap.add_argument("--no-wrist-cam", action="store_true")

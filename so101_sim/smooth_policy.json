@@ -1,42 +1,55 @@
 {
   "knobs": {
-    "mc_depth": 0.4289223083681658,
-    "mc_lat": 4.0,
-    "beta_depth": 2.8724036242443547,
-    "beta_lat": 5.64983711705104,
+    "mc_depth": 0.46711074629058513,
+    "mc_lat": 3.413741806240758,
+    "beta_depth": 3.2881576979173066,
+    "beta_lat": 7.234507023574052,
     "follow_gain": 1.0,
-    "max_speed": 0.09682279999214304,
-    "max_accel": 0.12481006855992197,
-    "grip_hold": 5.338925033919654
+    "max_speed": 0.09,
+    "max_accel": 0.4217292477245842,
+    "grip_hold": 7.845383447904545,
+    "lead_s": 0.2586636867174798,
+    "lead_cutoff": 2.900879040873426
   },
-  "cost": 9.646706055795802,
-  "start_cost": 10.504289297505625,
+  "cost": 13.17044802032735,
+  "start_cost": 14.481320150370989,
   "per_recording": [
     {
-      "name": "fake_normal",
-      "lag_cm": 5.128837740014838,
-      "jitter_mm": 0.4155550546757051,
-      "jerk": 1.5056028223372324
+      "name": "hand_rec_20261220_041551_180.npz",
+      "lag_cm": 1.8035924042983924,
+      "jitter_mm": 0.48907210166926224,
+      "jerk": 3.233088046567042
     },
     {
-      "name": "fake_fast",
-      "lag_cm": 9.008447554669814,
-      "jitter_mm": 0.8113438948943634,
-      "jerk": 3.4124970716519227
+      "name": "hand_rec_20261220_041551_240.npz",
+      "lag_cm": 2.9456826088004,
+      "jitter_mm": 0.7304060854414178,
+      "jerk": 9.126702008872387
+    },
+    {
+      "name": "hand_rec_20261220_042323_225.npz",
+      "lag_cm": 4.674961260329617,
+      "jitter_mm": 0.8054251923588736,
+      "jerk": 7.969087242519819
+    },
+    {
+      "name": "hand_rec_20261220_042323_60.npz",
+      "lag_cm": 3.041972939147839,
+      "jitter_mm": 0.5564313774600039,
+      "jerk": 4.801656611347371
     }
   ],
   "trained_on": [
-    "fake_normal",
-    "fake_fast"
+    "hand_rec_20261220_041551_180.npz",
+    "hand_rec_20261220_041551_240.npz",
+    "hand_rec_20261220_042323_225.npz",
+    "hand_rec_20261220_042323_60.npz"
   ],
-  "arms": 50,
-  "gens": 12,
+  "arms": 24,
+  "gens": 5,
   "caps": {
-    "max_speed": 0.12,
+    "max_speed": 0.2,
     "max_accel": 0.5
   },
-  "safety100": {
-    "safe_before": 92,
-    "safe_after": 98
-  }
+  "note": "lead_v2 with follow_gain 1.0 (1.717 caused one table near-miss in 100 safety scenarios)"
 }

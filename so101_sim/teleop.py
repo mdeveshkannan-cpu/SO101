@@ -123,7 +123,7 @@ class TeleopConfig:
     beta: tuple = (2.0, 4.0, 4.0, 3.0)         # how fast the cutoff opens up when the hand moves
     # motion shaper: the gripper chases your hand target, but never faster than these.
     # These are SAFETY CAPS: training (stage 2) may only pick values at or below them.
-    max_speed: float = 0.12          # m/s, gripper tip
+    max_speed: float = 0.20          # m/s, gripper tip (raised from 0.12 on 2026-12-20, sim; the real-arm script still caps at 0.12)
     max_accel: float = 0.5           # m/s^2
     follow_gain: float = 4.0         # 1/s, how hard it chases the target (time constant 0.25 s)
     max_roll_speed: float = 1.5      # rad/s
@@ -149,6 +149,7 @@ class TeleopConfig:
     # so the slow, capped arm lags less. The speed/accel caps still apply to what the arm does.
     lead_s: float = 0.0
     lead_cutoff: float = 2.0         # Hz, low-pass on the hand velocity used for the prediction
+    lead_max: float = 0.03           # m: the look-ahead is never longer than this
     start_target: tuple = (0.20, 0.0, 0.10)
 
 
@@ -347,7 +348,12 @@ class HandTeleop:
         self._lead_v = self._lead_v + a * (tv_raw - self._lead_v)
         aim = self.s.target
         if c.lead_s > 0 and self.s.tracking and not self.s.frozen and getattr(self, "_following", False):
-            aim = self.clamp(self.s.target + c.lead_s * self._lead_v)
+            lead = c.lead_s * self._lead_v
+            lead[2] = max(lead[2], 0.0)          # never aim ahead toward the table
+            n = float(np.linalg.norm(lead))
+            if n > c.lead_max:                   # and never more than a few cm ahead
+                lead *= c.lead_max / n
+            aim = self.clamp(self.s.target + lead)
         self.s.aim = aim
         self.s.cmd = self.clamp(self.shape_pos(aim, dt))
         self.s.cmd_roll = float(self.shape_roll([self.s.roll], dt)[0])

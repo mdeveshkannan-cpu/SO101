@@ -20,3 +20,7 @@ results/grasp/snap/
 
 MUJOCO_LOG.TXT
 model/hand_landmarker.task
+results/*.mkv
+results/grasp/*.pt
+results/grasp/*.mp4
+results/grasp/*.csv

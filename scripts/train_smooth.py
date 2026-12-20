@@ -126,7 +126,7 @@ def rollout(cfg: TeleopConfig, rows, t_grid, keep_q=False):
     sim = SO101Sim("my_arm")
     sim.reset(tele.s.q_goal)
     i = 0
-    tips, qs = [], []
+    tips, qs, exact = [], [], []
     for t in t_grid:
         while i + 1 < len(rows) and rows[i + 1, 0] <= t:
             i += 1
@@ -136,9 +136,22 @@ def rollout(cfg: TeleopConfig, rows, t_grid, keep_q=False):
         sim.command(q)
         sim.step(DT)
         tips.append(sim.site_pos())
+        # where the hand points right now, with the SAME anchor as the teleop (re-anchoring after
+        # the hand leaves the view is not lag): the "exact copy" arm of hand_dual.py
+        if obs is not None and tele._anchor is not None and not tele.s.homing:
+            hv0, tgt0, _, _ = tele._anchor
+            exact.append(tele.clamp(tgt0 + (tele.hand_vec(obs) - hv0)))
+        else:
+            exact.append(exact[-1] if exact else tele.s.target.copy())
         if keep_q:
             qs.append(sim.d.qpos[sim.qadr].copy())
+    global LAST_EXACT
+    LAST_EXACT = zero_phase(np.array(exact), 1.5, DT)        # hand jitter removed, no lag added
     return np.array(tips), (np.array(qs) if keep_q else None)
+
+
+LAST_EXACT = None  # exact-copy path of the last rollout (same anchoring as the teleop)
+LAG_WEIGHT = 1.0   # --lag-weight: how much following your hand counts against smoothness
 
 
 def score(tips, ideal):
@@ -147,7 +160,7 @@ def score(tips, ideal):
     jitter = np.sqrt(np.mean(np.sum((tips - smooth) ** 2, axis=1)))
     v = np.diff(tips, axis=0) / DT
     jerk = np.sqrt(np.mean(np.sum((np.diff(v, n=2, axis=0) / DT ** 2) ** 2, axis=1)))
-    total = lag * 100 + jitter * 3000 + jerk * 0.3       # lag in cm; 0.3 mm jitter or 3 m/s^3 jerk ~ 1 cm lag
+    total = LAG_WEIGHT * lag * 100 + jitter * 3000 + jerk * 0.3       # lag in cm; 0.3 mm jitter or 3 m/s^3 jerk ~ 1 cm lag
     return total, {"lag_cm": lag * 100, "jitter_mm": jitter * 1000, "jerk": jerk}
 
 
@@ -234,7 +247,9 @@ class ArmFarm:
 _W = {}
 
 
-def _init_worker(recs, grids, ideals, lo, hi):
+def _init_worker(recs, grids, ideals, lo, hi, lag_weight=1.0):
+    global LAG_WEIGHT
+    LAG_WEIGHT = lag_weight
     _W.update(recs=recs, grids=grids, ideals=ideals, lo=lo, hi=hi)
 
 
@@ -249,7 +264,7 @@ def evaluate(args):
     tot, parts, qs = 0.0, [], []
     for (_, r), g, ideal in zip(_W["recs"], _W["grids"], _W["ideals"]):
         tips, q = rollout(cfg, r, g, keep_q)
-        s, p = score(tips, ideal)
+        s, p = score(tips, LAST_EXACT)
         tot += s / len(_W["recs"])
         parts.append(p)
         qs.append(q)
@@ -266,6 +281,8 @@ def main():
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--workers", type=int, default=0, help="CPU processes (default: cores - 1)")
     ap.add_argument("--show", action="store_true", help="live MuJoCo window of the farm during training")
+    ap.add_argument("--lag-weight", type=float, default=1.0, help="weight of following your hand vs smoothness")
+    ap.add_argument("--min-speed", type=float, default=0.04, help="lowest speed cap training may pick, m/s")
     a = ap.parse_args()
 
     paths = a.recs if a.recs is not None else sorted(glob.glob(str(ROOT / "results" / "hand_rec_*.npz")))
@@ -275,7 +292,7 @@ def main():
     grids = [np.arange(0, r[-1, 0], DT) for _, r in recs]
     ideals = [intended_path(base, r, g) for (_, r), g in zip(recs, grids)]
 
-    lo = np.array([k[1] for k in KNOBS])
+    lo = np.array([a.min_speed if k[0] == "max_speed" else k[1] for k in KNOBS])
     hi = np.array([k[2] for k in KNOBS])
     x0 = {"mc_depth": base.min_cutoff[0], "mc_lat": base.min_cutoff[1], "beta_depth": base.beta[0],
           "beta_lat": base.beta[1], "follow_gain": base.follow_gain, "max_speed": base.max_speed,
@@ -293,8 +310,8 @@ def main():
     from concurrent.futures import ProcessPoolExecutor
     import os
     workers = a.workers or max(1, min(a.arms, (os.cpu_count() or 2) - 1))
-    pool = ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(recs, grids, ideals, lo, hi))
-    _init_worker(recs, grids, ideals, lo, hi)
+    pool = ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(recs, grids, ideals, lo, hi, a.lag_weight))
+    _init_worker(recs, grids, ideals, lo, hi, a.lag_weight)
     print(f"{workers} CPU workers")
 
     base_cost, base_parts, _ = evaluate((mean, False))
