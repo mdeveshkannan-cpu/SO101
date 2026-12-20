@@ -9,6 +9,13 @@ MuJoCo before it is sent, a live "ghost" view of the delays, and delay compensat
 
 ## Results: the real arm following my hand (21 Dec 2026)
 
+![Hand tracking session](docs/img/hand_tracking_demo.gif)
+
+A live session, screen-recorded. The webcam window shows MediaPipe's 21 hand keypoints, and
+the arm in MuJoCo follows the hand: open hand = gripper open, fist = gripper closed. The top-left
+window is the gripper camera. Full clip: [docs/img/hand_tracking_demo.mp4](docs/img/hand_tracking_demo.mp4)
+(24 s). Still frame: [docs/img/hand_tracking.jpg](docs/img/hand_tracking.jpg).
+
 ![Ghost view](docs/img/teleop_ghosts.png)
 
 One moment from the real run, replayed from its log. **Solid arm** = the command being sent
