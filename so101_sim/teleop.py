@@ -336,7 +336,7 @@ class HandTeleop:
             self.s.tracking = True
         else:
             self.s.tracking = False
-            if (c.lost_home_s > 0 and not self.s.homing and self._last_seen > -1e8
+            if (c.lost_home_s > 0 and not self.s.homing and not self.s.clutch and self._last_seen > -1e8
                     and t - self._last_seen > c.lost_home_s):
                 self.go_home()           # hand gone: drive slowly to the safe pose and wait there
 

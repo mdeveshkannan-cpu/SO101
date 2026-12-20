@@ -206,3 +206,21 @@ def test_lead_reduces_lag_and_keeps_caps():
                 lag.append(np.linalg.norm(tele.s.cmd - tele.s.target))
         lags.append(np.mean(lag))
     assert lags[1] < lags[0]
+
+
+def test_clutch_pause_holds_still_away_from_home():
+    tele = HandTeleop()
+    dt, t = 0.02, 0.0
+    for k in range(300):                     # 6 s: drive well away from home and settle there
+        t = k * dt
+        tele.update(HandObs(t, 0.5 + 0.25 * min(1.0, t / 2), 0.5, 0.18, 0.0, 1.8), t)
+    tele.set_clutch(True)
+    q0 = tele.s.q_goal.copy()
+    tip0 = tele.ik.fk(q0[:4], q0[4])[0]
+    assert np.linalg.norm(tip0 - np.array(tele.cfg.start_target)) > 0.05
+    for k in range(500):                     # paused 10 s, hand in view then gone
+        t += dt
+        h = HandObs(t, 0.3, 0.3, 0.18, 0.0, 1.8) if k < 250 else None
+        q = tele.update(h, t)
+        assert not tele.s.homing
+        assert np.linalg.norm(tele.ik.fk(q[:4], q[4])[0] - tip0) < 0.005
