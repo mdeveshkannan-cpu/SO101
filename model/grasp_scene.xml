@@ -1,0 +1,68 @@
+<mujoco model="so101 self-taught grasping">
+  <!-- SO-101 on a table and a practice mat with 1-4 objects. The ten object bodies are generic:
+       each scene re-shapes them (box, cylinder, capsule, ellipsoid, L or T made of two boxes),
+       re-colours and places them; the unused ones are parked off the table. -->
+  <include file="so101.xml"/>
+
+  <option cone="elliptic" impratio="10"/>
+
+  <visual>
+    <headlight diffuse="0.35 0.35 0.35" ambient="0.25 0.25 0.25" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="215" elevation="-28" offwidth="1280" offheight="720"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="table" builtin="flat" rgb1="0.62 0.55 0.46" width="64" height="64"/>
+    <material name="table" texture="table" reflectance="0"/>
+    <material name="mat" rgba="0.82 0.82 0.80 1" reflectance="0"/>
+  </asset>
+
+  <default>
+    <default class="obj">
+      <geom condim="4" friction="1 0.01 0.001" solref="0.01 1" priority="1" mass="0.04"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true" diffuse="0.45 0.45 0.45" castshadow="false"/>
+    <light pos="0.5 0.4 1.0" dir="-0.4 -0.3 -1" diffuse="0.25 0.25 0.25"/>
+    <camera name="overview" pos="0.62 -0.42 0.42" xyaxes="0.643 0.766 -0.000 -0.337 0.283 0.898" fovy="42"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="table"/>
+    <!-- practice mat (visual only, 1 mm thick): objects are dropped back onto it -->
+    <geom name="mat" type="box" size="0.055 0.10 0.0005" pos="0.24 -0.01 0.0005" material="mat"
+      contype="0" conaffinity="0"/>
+
+    <body name="obj0" pos="-3 0.5 0.03"><freejoint/>
+      <geom name="obj0_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj0_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj1" pos="-3 0.4 0.03"><freejoint/>
+      <geom name="obj1_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj1_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj2" pos="-3 0.3 0.03"><freejoint/>
+      <geom name="obj2_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj2_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj3" pos="-3 0.2 0.03"><freejoint/>
+      <geom name="obj3_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj3_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj4" pos="-3 0.1 0.03"><freejoint/>
+      <geom name="obj4_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj4_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj5" pos="-3 0.0 0.03"><freejoint/>
+      <geom name="obj5_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj5_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj6" pos="-3 -0.1 0.03"><freejoint/>
+      <geom name="obj6_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj6_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj7" pos="-3 -0.2 0.03"><freejoint/>
+      <geom name="obj7_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj7_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj8" pos="-3 -0.3 0.03"><freejoint/>
+      <geom name="obj8_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj8_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+    <body name="obj9" pos="-3 -0.4 0.03"><freejoint/>
+      <geom name="obj9_a" class="obj" type="box" size="0.015 0.015 0.015"/>
+      <geom name="obj9_b" class="obj" type="box" size="0.005 0.005 0.005" pos="0 0 0" rgba="0 0 0 0"/></body>
+  </worldbody>
+</mujoco>

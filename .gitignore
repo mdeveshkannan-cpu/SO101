@@ -3,3 +3,20 @@
 __pycache__/
 *.pyc
 unpack_hold.py
+
+# run outputs and recordings (webcam pictures, logs, videos)
+results/*.mp4
+results/*.csv
+results/*.npz
+results/*.jpg
+results/*.log
+results/*.txt
+results/grasp/snap/
+
+# local copies of older versions
+*backup*
+*versionA*
+*_variant_*
+
+MUJOCO_LOG.TXT
+model/hand_landmarker.task

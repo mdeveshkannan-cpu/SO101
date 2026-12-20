@@ -1,0 +1,58 @@
+<mujoco model="so101 pick and place">
+  <!-- SO-101 on a table (the floor plane) with three 3 cm blocks and an open box. -->
+  <include file="so101.xml"/>
+
+  <option cone="elliptic" impratio="10"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="200" elevation="-30" offwidth="1280" offheight="720"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="table" builtin="checker" mark="edge" rgb1="0.55 0.45 0.35" rgb2="0.5 0.4 0.3"
+      markrgb="0.6 0.5 0.4" width="300" height="300"/>
+    <material name="table" texture="table" texuniform="true" texrepeat="10 10" reflectance="0.05"/>
+  </asset>
+
+  <default>
+    <default class="block">
+      <geom type="box" size="0.015 0.015 0.015" mass="0.02" condim="4" friction="1 0.01 0.001"
+        solref="0.01 1" priority="1"/>
+    </default>
+    <default class="wall">
+      <geom type="box" rgba="0.2 0.2 0.25 1" condim="3"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 3.5" dir="0 0 -1" directional="true"/>
+    <light pos="0.3 0.3 1.0" dir="-0.3 -0.3 -1"/>
+    <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="table"/>
+
+    <body name="block_red" pos="0.22 0.10 0.015">
+      <freejoint/>
+      <geom class="block" rgba="0.85 0.15 0.15 1"/>
+    </body>
+    <body name="block_green" pos="0.26 0.04 0.015">
+      <freejoint/>
+      <geom class="block" rgba="0.15 0.7 0.2 1"/>
+    </body>
+    <body name="block_blue" pos="0.18 0.16 0.015">
+      <freejoint/>
+      <geom class="block" rgba="0.15 0.3 0.85 1"/>
+    </body>
+
+    <!-- open box, inner 10 x 10 cm, walls 4 cm high -->
+    <body name="box" pos="0.22 -0.15 0">
+      <site name="box_centre" pos="0 0 0.02" size="0.005" rgba="1 1 0 0.5"/>
+      <geom class="wall" size="0.055 0.055 0.002" pos="0 0 0.002"/>
+      <geom class="wall" size="0.055 0.004 0.02" pos="0 0.051 0.02"/>
+      <geom class="wall" size="0.055 0.004 0.02" pos="0 -0.051 0.02"/>
+      <geom class="wall" size="0.004 0.047 0.02" pos="0.051 0 0.02"/>
+      <geom class="wall" size="0.004 0.047 0.02" pos="-0.051 0 0.02"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -4,6 +4,97 @@ A MuJoCo simulation of the SO-101 follower arm that behaves like the real servos
 not like an ideal stiff position actuator. You drive it the same way as the real arm:
 write goal positions at 50 Hz and read back position, speed and **Present_Load**.
 
+## Start here: drive the arm with your hand
+
+Windows PowerShell, from the project folder:
+
+```powershell
+cd D:\SO101_pUSH\so101-sim
+```
+
+First time on a new PC only (Python 3.12 or newer):
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-hand.txt
+```
+
+### 1. Practice without the arm
+
+```powershell
+.venv\Scripts\python.exe scripts\hand_teleop_real.py --fake-arm
+```
+
+Same windows and keys, but a simulated arm stands in. Nothing real moves.
+
+### 2. Before starting the real arm
+
+- The arm is **folded at rest**. The script refuses to start otherwise.
+- Nothing and nobody is within the arm's reach.
+- You can reach the arm's **power switch** the whole time.
+- 12 V power is on and the USB cable is plugged in.
+- No other program is using the arm or the webcam.
+
+The arm is normally on COM11. To list the ports:
+
+```powershell
+[System.IO.Ports.SerialPort]::GetPortNames()
+```
+
+### 3. Start the real arm
+
+**This command turns the motors on.** There is no countdown.
+
+```powershell
+.venv\Scripts\python.exe scripts\hand_teleop_real.py --real --port COM11 --confirm-clear
+```
+
+It unfolds slowly (about 14 s). When the terminal says `FOLLOWING YOUR HAND`, show one hand to
+the webcam and move slowly.
+
+| You do | The arm does |
+|---|---|
+| move your hand left / right / up / down | gripper follows |
+| hand closer to / further from the camera | gripper forward / back |
+| turn your hand | gripper turns |
+| open hand / fist | gripper opens / closes |
+| both hands up for half a second, or **H** | goes back to the start pose |
+| **SPACE** | pauses; SPACE again carries on |
+| **Q** | folds back, motors off |
+
+Click the hand camera window first, or the keys do nothing.
+
+### 4. Stop
+
+Click the hand camera window and press **Q**. Wait for `folded at rest, motors OFF` in the
+terminal before you touch the arm or switch the power off.
+
+The arm first **holds still for about 8 seconds** while it checks the way back. That is normal. Folding
+then takes up to about 40 seconds.
+
+- **Don't close the terminal or kill Python while the arm is unfolded.** The motors can stay on
+  and hold the last pose.
+- **Emergency, or the script crashed:** support the arm by hand, then switch the power off.
+  Without power the arm drops.
+- The automatic stop rules (high load, position error, temperature, voltage) are **off while the
+  arm folds back**, so keep clear until it has finished.
+
+### If it doesn't work
+
+| Message or problem | What to do |
+|---|---|
+| `cannot open COM11` | check the USB cable and the port number, and close other programs using the arm |
+| `servo ids [...] not answering` | check the 12 V power and the servo cables |
+| `arm is not folded at rest` | with the power off, fold it by hand, then switch on and try again |
+| `start/stop path refused by the sim check` | the motors were not turned on; don't raise the servo limits to get past it |
+| wrong camera | add `--camera 1` |
+| gripper camera window shows the wrong camera | add `--wrist-cam 0`, or `--wrist-cam -1` for the simulated view |
+| `BLOCKED` in the camera window | that move was unsafe, so the arm holds still; move your hand back towards the middle |
+| too fast | add `--max-speed 0.06` |
+
+All options: `.venv\Scripts\python.exe scripts\hand_teleop_real.py --help`.
+Each run is logged to `results\teleop_real_<time>.csv`. More detail: [HAND_TELEOP.md](HAND_TELEOP.md).
+
 ## What is modelled
 
 | Effect | How | Default value (source) |

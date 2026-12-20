@@ -1,0 +1,42 @@
+{
+  "knobs": {
+    "mc_depth": 0.4289223083681658,
+    "mc_lat": 4.0,
+    "beta_depth": 2.8724036242443547,
+    "beta_lat": 5.64983711705104,
+    "follow_gain": 1.0,
+    "max_speed": 0.09682279999214304,
+    "max_accel": 0.12481006855992197,
+    "grip_hold": 5.338925033919654
+  },
+  "cost": 9.646706055795802,
+  "start_cost": 10.504289297505625,
+  "per_recording": [
+    {
+      "name": "fake_normal",
+      "lag_cm": 5.128837740014838,
+      "jitter_mm": 0.4155550546757051,
+      "jerk": 1.5056028223372324
+    },
+    {
+      "name": "fake_fast",
+      "lag_cm": 9.008447554669814,
+      "jitter_mm": 0.8113438948943634,
+      "jerk": 3.4124970716519227
+    }
+  ],
+  "trained_on": [
+    "fake_normal",
+    "fake_fast"
+  ],
+  "arms": 50,
+  "gens": 12,
+  "caps": {
+    "max_speed": 0.12,
+    "max_accel": 0.5
+  },
+  "safety100": {
+    "safe_before": 92,
+    "safe_after": 98
+  }
+}

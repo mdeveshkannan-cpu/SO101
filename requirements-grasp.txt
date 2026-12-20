@@ -1,0 +1,8 @@
+# extra packages for self-taught grasping (scripts/self_grasp.py, scripts/grasp_video.py).
+# Install on top of requirements.txt:
+#   pip install -r requirements-grasp.txt
+# On Windows the PyPI torch wheel is the CPU build, which is all this needs.
+torch>=2.9
+pillow>=10
+imageio>=2.34
+imageio-ffmpeg>=0.5

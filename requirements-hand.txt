@@ -1,0 +1,5 @@
+# extra packages for hand tracking (scripts/hand_teleop.py). Install on top of requirements.txt:
+#   pip install -r requirements-hand.txt
+# mediapipe 1.5 is a py3-none wheel, so it installs on Python 3.12-3.14 on Windows.
+# It pulls in opencv-contrib-python; don't also install opencv-python (they clash).
+mediapipe>=1.5
