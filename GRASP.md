@@ -180,6 +180,11 @@ The sim pipeline was moved to the real SO-101 with its gripper camera (USB, 640x
 `real/live_view.py` shows the live camera (ArUco + object outline) next to a MuJoCo mirror of the
 real arm, and saves an mp4 plus screenshots.
 
+![First real grasp, video](docs/media/grasp_real_live.gif)
+
+*The first real vision-based grasp at 1.5x speed: approach, close, lift, servo label SUCCESS.
+[Full run at normal speed (mp4, 1:49)](docs/media/grasp_real_live.mp4).*
+
 ![First real grasp](docs/img/grasp_real/grasp_sequence.jpg)
 
 *The first real grasp, gripper camera (left of each pair) and MuJoCo mirror (right). Top: descend,
