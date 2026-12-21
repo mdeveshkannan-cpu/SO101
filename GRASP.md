@@ -6,7 +6,7 @@ servo's Present_Load**. Then it trains on that label and tries again. Nobody lab
 there is no overhead camera and there are no object models. The only teacher is the
 gripper servo.
 
-![curve](results/grasp/curve.png)
+![curve](docs/img/grasp/curve.png)
 
 **Test:** 100 held-out clutter scenes with 1-4 objects (boxes, cylinders, capsules, pebbles, L and
 T shapes), often touching, with random lighting and colours. Every policy sees the identical 100
@@ -28,7 +28,7 @@ scenes. The network checkpoint was picked on 50 separate validation scenes, neve
 - Practice took 78 min of CPU time in the sim. On the real arm, at ~15 s a try, 1,250 tries is
   about 5 hours: one night.
 
-![grasp maps](results/grasp/grasp_maps.png)
+![grasp maps](docs/img/grasp/grasp_maps.png)
 
 *Wrist-camera views of unseen test scenes, with the learned grasp map on top (bright = likely to
 hold) and the chosen grasp (green = held according to the servo).*
@@ -139,7 +139,7 @@ Simulation only: none of these scripts open the serial port.
 - With 4 touching objects it still misses 3 of 13. Pushing the objects apart first (the "push" half
   of Zeng et al.) is the natural next step.
 
-## Real arm (next, not built yet)
+## Real arm: original plan (first grasp done, see the last section)
 
 1. Pi camera on the printed wrist mount, streamed to the PC (Pi → PC over Wi-Fi, MJPEG). Check
    the camera pose against `wrist_cam` in `so101.xml` with a printed checkerboard.
@@ -161,3 +161,44 @@ Simulation only: none of these scripts open the serial port.
 - S. Levine et al., *Learning Hand-Eye Coordination for Robotic Grasping with Deep Learning and Large-Scale Data Collection*, IJRR 2018.
 - V. Satish et al., *On-Policy Dataset Synthesis for Learning Robot Grasping Policies Using Fully Convolutional Deep Networks* (FC-GQ-CNN), RA-L 2019.
 - A. Zeng et al., *Transporter Networks*, CoRL 2020.
+
+## Real arm: first grasp (2026-12-21)
+
+The sim pipeline was moved to the real SO-101 with its gripper camera (USB, 640x480).
+`real/self_grasp_real.py --real --confirm-clear --grasp` does one slow grasp:
+
+1. unfolds to a look pose (camera ~17 cm above the table) and closes the gripper once on nothing
+   as a reference;
+2. finds the yellow object by colour and projects its outline onto the table through the MuJoCo
+   camera model at the measured joint angles;
+3. plans a top-down grasp across its short side. Every goal is checked in MuJoCo: clearance
+   >= 1 cm, servo limits, self-contact;
+4. descends at 2 cm/s with touch detection, closes, lifts, and labels the try from the gripper
+   servo alone;
+5. puts the object back and folds.
+
+`real/live_view.py` shows the live camera (ArUco + object outline) next to a MuJoCo mirror of the
+real arm, and saves an mp4 plus screenshots.
+
+![First real grasp](docs/img/grasp_real/grasp_sequence.jpg)
+
+*The first real grasp, gripper camera (left of each pair) and MuJoCo mirror (right). Top: descend,
+close. Bottom: lifted, and back on the table just before the jaws open. The sim jaws and the
+yellow disc are drawn from the servo readings and the camera outline.*
+
+![Look pose](docs/img/grasp_real/1_look.jpg)
+
+*The look pose: the duck outlined in the real picture, and the same outline on the sim table.*
+
+**First success** (rubber duck, 59 x 72 mm, 23.5 cm out): jaws opened 89 mm, servo label SUCCESS
+(jaws stopped 0.43 rad open vs 0.01 empty, load 200 vs 31 empty), no safety aborts. The lift goal
+was 10 cm above the table; by the joint readings the jaws went from 3.4 to 8.8 cm, a rise of
+about 5.4 cm.
+
+Before it: 4 safe refusals (object partly out of view, too wide for the old 101 mm jaw limit, an
+IK solve that did not converge at the wrist limit), each followed by a slow fold back.
+
+This is one success on one object. It uses colour detection, not the self-taught network.
+
+Next: self-taught practice on the real arm (repeat, label, retrain), the sim-trained grasp map on
+real images, more objects.

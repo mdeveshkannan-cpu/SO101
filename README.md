@@ -39,6 +39,9 @@ Most of the gap is the deliberate speed cap and smoothing. The servos themselves
 about 1.4 cm. Safety: 3 goals blocked by the MuJoCo check (wrist over the base axis), 0 aborts,
 servos 34–43 °C, 11.6–12.3 V. Both figures come from `scripts/make_lag_figures.py <log.csv>`.
 
+**Grasping:** the real arm has also picked up its first object by camera, see
+[GRASP.md, "Real arm: first grasp"](GRASP.md#real-arm-first-grasp-2026-12-21).
+
 ## Start here: drive the arm with your hand
 
 Windows PowerShell, from the project folder:

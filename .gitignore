@@ -24,3 +24,4 @@ results/*.mkv
 results/grasp/*.pt
 results/grasp/*.mp4
 results/grasp/*.csv
+results/grasp_real/
