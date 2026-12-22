@@ -101,7 +101,7 @@ class Rig:
             self.cam = CamReader(a.wrist_cam)
             frame_fn = self.cam.latest
         else:
-            self.simcam = SimCam(self, a.fake_duck)
+            self.simcam = self.make_simcam()
             frame_fn = self.simcam.render
         self.live = LiveView(JOINTS, frame_fn, OUT, self.stamp + ("" if a.real else "_fake"), fovy=a.cam_fovy,
                              marker_mm=a.marker_mm, show=not a.no_window, shot_every=a.shot_every)
@@ -112,6 +112,9 @@ class Rig:
         self.geo = CameraGeometry(self.geo_m, fovy_deg=a.cam_fovy)
         self.grasp_check = GoalChecker(self.jmap, lo, hi, GRASP_CLEAR)
         self.planner = None
+
+    def make_simcam(self):
+        return SimCam(self, self.a.fake_duck)
 
     # -- bus
     def cycle(self, ticks, phase, check=True):

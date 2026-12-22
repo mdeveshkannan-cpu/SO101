@@ -201,6 +201,12 @@ class LiveView:
         self.yellow = None           # newest yellow blob in the camera (pixels)
         self.target = None           # planned grasp to draw: dict(centre, phi, opening, label)
         self.yellow_z = 0.02
+        self.cam_title = "REAL gripper camera"
+        self.frame_no = 0            # counts camera pictures
+        self.show_yellow = True      # False: other objects are handled by the caller (clear_table.py)
+        self.dets = []               # outlines to draw on the camera: (contour px, text, BGR)
+        self.outlines = []           # outlines to draw on the sim table: (Nx2 m, RGBA)
+        self.banner = ""
         self.ready = threading.Event()
         self.error = None
         self.th = threading.Thread(target=self._loop, daemon=True)
@@ -301,8 +307,9 @@ class LiveView:
             frame = np.zeros((PANEL_H, PANEL_W, 3), np.uint8)
         frame = cv2.resize(frame, (PANEL_W, PANEL_H)) if frame.shape[:2] != (PANEL_H, PANEL_W) else frame.copy()
         self.last_frame = frame.copy()
+        self.frame_no += 1
         h, w = frame.shape[:2]
-        blob = find_yellow(frame)
+        blob = find_yellow(frame) if self.show_yellow else None
         self.yellow = blob
         yb = blob_on_table(self.geo, self.d, blob, w, h, self.yellow_z) if blob is not None else None
         if blob is not None:
@@ -324,6 +331,11 @@ class LiveView:
             txt = f"id {mid}: x {x * 100:.1f} y {y * 100:.1f} cm"
             text(frame, txt, org, (0, 255, 0), 0.55)
         self.markers = found
+
+        for c, s, col in list(self.dets):
+            c = np.asarray(c, np.int32)
+            cv2.polylines(frame, [c], True, col, 2)
+            text(frame, s, (max(4, int(c[:, 0].min())), max(116, int(c[:, 1].min()) - 6)), col, 0.5)
 
         # --- sim panel
         self.r.update_scene(self.d, self.cam)
@@ -351,6 +363,11 @@ class LiveView:
                 add_line(scn, ol[i], ol[(i + step) % len(ol)], (1, 0.8, 0, 1), 0.002)
             add_geom(scn, mujoco.mjtGeom.mjGEOM_CYLINDER, (min(yb["short"], yb["long"]) / 2, yb["centre"][2] / 2, 0),
                      yb["centre"] - (0, 0, yb["centre"][2] / 2), np.eye(3), (1, 0.85, 0.1, 0.55))
+        for ol, col in list(self.outlines):
+            step = max(1, len(ol) // 40)
+            for i in range(0, len(ol), step):
+                a, b = ol[i], ol[(i + step) % len(ol)] if i + step < len(ol) else ol[0]
+                add_line(scn, (a[0], a[1], 0.003), (b[0], b[1], 0.003), col, 0.0018)
         t = self.target
         if t is not None:
             c = np.asarray(t["centre"], float)
@@ -362,7 +379,7 @@ class LiveView:
         def label(img, s, y, col=(255, 255, 255), scale=0.6):
             text(img, s, (12, y), col, scale)
 
-        label(frame, "REAL gripper camera", 26)
+        label(frame, self.cam_title, 26)
         label(frame, f"ArUco 4x4_50: {len(found)} found", 50, (0, 255, 0) if found else (0, 160, 255))
         label(sim, "MuJoCo mirror (servo positions)", 26)
         label(sim, f"phase: {phase}", 50, (255, 220, 120))
@@ -379,6 +396,8 @@ class LiveView:
                          f"{yb['short'] * 1000:.0f} x {yb['long'] * 1000:.0f} mm", 74, (0, 220, 255), 0.5)
         if t is not None and t.get("label"):
             label(sim, t["label"], PANEL_H - 40, (120, 255, 120) if t.get("ok") else (255, 255, 255), 0.55)
+        if self.banner:
+            label(sim, self.banner, 122, (120, 255, 120), 0.6)
         if note:
             label(sim, note, PANEL_H - 16, (120, 220, 255))
         label(frame, time.strftime("%H:%M:%S"), PANEL_H - 16, scale=0.5)

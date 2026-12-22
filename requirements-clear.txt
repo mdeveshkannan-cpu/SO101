@@ -1,0 +1,4 @@
+# extra package for real/clear_table.py (the detector). Install on top of requirements.txt:
+#   pip install -r requirements-clear.txt
+onnxruntime>=1.24
+pillow>=10

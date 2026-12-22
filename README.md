@@ -4,8 +4,47 @@ A MuJoCo simulation of the SO-101 follower arm that behaves like the real servos
 not like an ideal stiff position actuator. You drive it the same way as the real arm:
 write goal positions at 50 Hz and read back position, speed and **Present_Load**.
 
-On top of it: a real SO-101 that follows your hand from a webcam, with every goal checked in
+On top of it: a real SO-101 that clears a table by itself with its wrist camera, and that follows your hand from a webcam, with every goal checked in
 MuJoCo before it is sent, a live "ghost" view of the delays, and delay compensation.
+
+## Results: the real arm clears a table by itself (22 Dec 2026)
+
+![Two failed tries and the one that worked](docs/img/clear_table/pens_before_after.gif)
+
+The arm looks around with its gripper camera, outlines what lies on the table, picks the items one by one and
+carries them to a drop spot. No markers and no fixed camera: only the wrist camera and the servos' own readings.
+After every grip, the gripper servo says whether something is held.
+
+![Items in the gripper](docs/img/clear_table/held.jpg)
+
+### Why the pens failed first, and what fixed them
+
+The duck and the battery worked in the first full run. The two pens took an evening. All three causes were found in
+the runs' own video and servo logs:
+
+| What went wrong | How it showed | Fix |
+|---|---|---|
+| **It let go of a pen it was holding** | A held pen keeps the jaws 0.07 rad open; the "holding" limit was 0.08 | Limit set from measured grips: 0.010 rad above an empty close |
+| **The jaws came down beside the pen** | Jaw outlines and items seen from 14 arm poses did not match the model | Fitted the camera pose and the gripper zero (about 3 px error): the jaws open 11° less than the model said and the camera is turned about 4°. That moved the grip by 1.5-2 cm |
+| **One pen was half hidden by a finger** | The outline was cut off at the jaw | The camera tilts so that the item stays clear of the jaws |
+
+| Real runs with the two pens | Tries | Pens cleared |
+|---|---|---|
+| Before the fix (19:12) | 4 | 0 of 2 |
+| After the fix (19:23) | 2 | 2 of 2 |
+
+That is one run each, not a success rate. A missed item is now tried again at another spot, angle or height until it
+works or the time is up. Whole runs at 4x speed: [the failed one](docs/img/clear_table/failed_run.mp4),
+[the one that worked](docs/img/clear_table/working_run.mp4).
+
+<!-- PHONE CLIPS: put the muted third-person clips in docs/img/clear_table/ and show them here -->
+
+Limits: items 20-30 cm from the base, up to 7 cm tall, light. Item names are often wrong from above; the outline is
+what drives the grip. How to run it: [CLEAR_TABLE.md](CLEAR_TABLE.md).
+
+**In simulation, 100 arms also taught themselves to clear desks** with only the gripper servo as teacher: 92 of 100
+unseen desks fully cleared and 98 % of the items, without touching the table. This network does not run on the real
+arm yet. See [TRAIN_CLEAR.md](TRAIN_CLEAR.md).
 
 ## Results: the real arm following my hand (21 Dec 2026)
 

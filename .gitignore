@@ -25,3 +25,10 @@ results/grasp/*.pt
 results/grasp/*.mp4
 results/grasp/*.csv
 results/grasp_real/
+
+# table clearing: detector weights (AGPL-3.0, Ultralytics) and run outputs
+model/detector.onnx
+yoloe-*
+mobileclip2_b.ts
+results/clear_table/
+results/clear_train/
